@@ -1,0 +1,27 @@
+#Athena는 동적 파라미터에 대해서는 필더못하며, Query String만 자르기때문에 동적 파라미터에 대한 규칙은 수동으로 만들어야함.
+
+SELECT
+    regexp_replace(
+        regexp_replace(
+            regexp_replace(
+                regexp_replace(
+                    url_extract_path(request_url),
+                    '(?i)/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?=/|$)',
+                    '/:uuid'
+                ),
+                '/(?![45][0-9]{2}(?=/|$))[0-9]+(?=/|$)',
+                '/:id'
+            ),
+            '/(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]*[0-9]{3,}[A-Za-z0-9_-]*(?=/|$)',
+            '/:id'
+        ),
+        '/(?=[A-Za-z0-9_-]{8,}(?:/|$))(?=[A-Za-z0-9_-]*[A-Za-z])(?:[A-Za-z_-]*[0-9]){3}[A-Za-z0-9_-]*(?=/|$)',
+        '/:id'
+    ) AS api_path,
+    COUNT(*) AS request_count
+FROM (DB).(테이블명)
+WHERE day BETWEEN '기간' AND '기간'
+  AND elb LIKE 'app/(ALB명)/%'
+  AND request_verb IN ('GET', 'POST')
+GROUP BY 1
+ORDER BY 2 DESC;
